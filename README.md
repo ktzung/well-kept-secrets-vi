@@ -164,6 +164,10 @@ Cổng chữ SVG lấy 8 mẫu dọc lượt hoạt hình cho từng bước, so
 một chiều nên bay ra ngoài mép, và hẹn giờ của lần vẽ trước không bị hủy nên sinh
 gói mồ côi đè chữ.
 
+Regression hình ảnh: ba ảnh chuẩn (trang mở đầu, bước 4, bước 7 có Eve) chụp ở
+`reduced-motion` cho kết quả tất định, lưu trong `_tools/wks-vi/baseline/`, mỗi lần
+chạy sau so từng pixel với dung sai 8/kênh. Lần gần nhất: 0,0% khác trên cả ba ảnh.
+
 ## 11. Hiệu năng
 
 Lighthouse 12 chạy trên Chrome thật, đo `#/trao-doi-khoa/1`, cache tắt (2026-12-11):
