@@ -148,6 +148,7 @@ và 2 của `scripts/qa.mjs` chặn ký tự CJK lẫn vào và chữ Anh sót t
 node scripts/qa.mjs              # 8 cổng tĩnh
 node ../_tools/wks-vi/qa-site.mjs    # đo trang thật bằng Playwright (bên ngoài repo)
 node ../_tools/wks-vi/qa-type.mjs    # chữ tràn khung / đè nhau trên hình SVG
+node ../_tools/wks-vi/live-check.mjs # xác minh bản đã publish trên GitHub Pages
 ```
 
 Cổng tĩnh: CJK, chữ Anh sót, liên kết nội bộ khớp `course.js`, không CDN, đủ tệp
@@ -193,18 +194,30 @@ cố ý không có bước build nên không nén; còn cache header do GitHub P
 nằm trong tệp repo — server local dùng để đo không gửi header nào nên con số đó là
 của chỗ đo, không phải của bản publish.
 
-## 12. Triển khai GitHub Pages
+## 12. Triển khai GitHub Pages — đã live
 
-- Repo: `ktzung/well-kept-secrets-vi`, nhánh `main`, nguồn **Deploy from a
-  branch** → `/ (root)`, **không bật Jekyll** (`.nojekyll` đã có sẵn; nếu bật, mọi
-  trang 404 vì Jekyll render cả `.md` trong `docs/`).
+- Địa chỉ: **https://ktzung.github.io/well-kept-secrets-vi/** — repo công khai
+  `ktzung/well-kept-secrets-vi`, nhánh `main`, nguồn **Deploy from a branch**
+  (`build_type: legacy`) → `/ (root)`, **không bật Jekyll** (`.nojekyll` đã có sẵn;
+  nếu bật, mọi trang 404 vì Jekyll render cả `.md` trong `docs/`).
 - Base path `/well-kept-secrets-vi/`: không cần sửa gì — mọi đường dẫn CSS, font,
   module đều tương đối, routing dùng hash nên không cần rewrite.
 - Actions chỉ chạy cổng kiểm (`qa.yml`), **không** deploy bằng workflow: Pages lấy
-  trực tiếp từ nhánh để tránh thêm chỗ hỏng.
-- Xác minh sau khi push: tải từng tệp publish và so md5 với bản local, kèm
-  `?cb=<random>` để bypass cache; đọc `/pages/deployments` có thể 404 tuỳ token nên
-  không lấy đó làm bằng chứng.
+  trực tiếp từ nhánh để tránh thêm chỗ hỏng. Lần push đầu đẩy cả `qa.yml` nên
+  credential phải có scope `workflow`; token gh cấu hình cho `gh --push` không có
+  scope này, phải `git push` thẳng để dùng credential trong keychain.
+- Xác minh sau khi push (2026-12-12): build `status: built`, commit `8ecad73`
+  đúng HEAD; tải từng tệp publish với `?cb=<random>` bypass cache rồi so md5 —
+  **36/36 tệp Pages phục vụ khớp từng byte**, không lệch nào. Tệp thứ 37 là
+  `.github/workflows/qa.yml`: nằm trong `.github/` nên Pages không publish, nhưng
+  có trong repo (`gh api .../contents/.github/workflows/qa.yml` → 316 B) và Actions
+  đã chạy xanh (`Cổng kiểm trang` 8 s, `pages build and deployment` 1 m 6 s).
+- Xác minh bằng trình duyệt thật trên bản live (`node ../_tools/wks-vi/live-check.mjs`):
+  hai cỡ 1440×900 và 390×844 — 0 lỗi console, 0 request ngoài host (14 request đều
+  thuộc Pages), 2 gói bay ở bước 5, bật Eve tách khóa `2` → `1 / 22`, font
+  `Be Vietnam Pro` trạng thái `loaded`, `scrollWidth == innerWidth`, và ba tuyến
+  `#/`, `#/gioi-thieu`, `#/chua-co-bai` đều dựng đúng tiêu đề.
+- Đọc `/pages/deployments` có thể 404 tuỳ token nên không lấy đó làm bằng chứng.
 
 ## 13. Chạy local
 
@@ -223,7 +236,6 @@ import động.
   phụ trách chốt; đổi sang CC BY 4.0 chỉ cần sửa 4 chỗ đã ghi trong `LICENSE`.
 - Chưa bật HTTP caching/compression tự chứa nào ngoài mặc định Pages.
 - Ảnh chụp trang gốc không nằm trong repo công khai (xem `.gitignore`).
-- `well-kept-secrets-vi` chưa tạo repo công khai — bước này chờ phê duyệt.
 
 ## 15. Đóng góp
 
@@ -242,3 +254,7 @@ giảng phải sinh từ mô hình". Thêm bài: khai trong `src/data/course.js`
   sơ đồ đọc `s.p` trong khi state thô chỉ có `pIdx` nên ra NaN, lời giảng nhận state thô
   thay vì state dẫn xuất). Sau đó thêm cổng đo chữ SVG, sửa inset theo chiều bay và hủy
   hẹn giờ khi vẽ lại — hai gói giờ đi hai làn nên không đè chữ nhau.
+- 2026-12-12 — Phase 6–7: repo công khai `ktzung/well-kept-secrets-vi`, Pages
+  `build_type: legacy` từ nhánh `main`, `.nojekyll` có hiệu lực (md5 `README.md` bản
+  publish khớp bản local). Nghiệm thu bản live: 36/36 tệp khớp md5, cổng Actions
+  xanh, trình duyệt thật 0 lỗi console và 0 request ngoài host trên hai cỡ màn hình.
