@@ -1,0 +1,17 @@
+name: Cổng kiểm trang
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Chạy 8 cổng kiểm tĩnh
+        run: node scripts/qa.mjs

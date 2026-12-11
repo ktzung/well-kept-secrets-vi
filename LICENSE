@@ -1,0 +1,51 @@
+PHÂN CHIA GIẤY PHÉP — hai phần khác nhau trong cùng repository
+
+=====================================================================
+1) MÃ NGUỒN (mọi tệp .js, .css, .html, .mjs, workflow) — MIT
+=====================================================================
+
+MIT License
+
+Copyright (c) 2026 Nhóm biên soạn học liệu CSE122, Trường Đại học Thủy Lợi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+=====================================================================
+2) VĂN BẢN VÀ HÌNH TỰ LÀM (lời giảng tiếng Việt, sơ đồ SVG, lộ trình bài
+   học, tài liệu trong docs/) — CC BY-NC-SA 4.0
+   Bản đầy đủ: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.vi
+=====================================================================
+
+Bạn được phép: chia sẻ và biến đổi nội dung, với các điều kiện:
+- Ghi công (BY): nêu rõ tác giả và dẫn tới trang gốc của dự án.
+- Phi thương mại (NC): không dùng cho mục đích thương mại.
+- Chia sẻ tương tự (SA): bản biến đổi phải kèm cùng giấy phép này.
+
+LƯU Ý VỀ ĐIỀU KIỆN NC: việc chọn CC BY-NC-SA cho phần nội dung (thay vì
+CC BY 4.0) là quyết định thuộc về giảng viên phụ trách học phần và còn chờ
+chốt chính thức. Khi đổi sang CC BY 4.0, chỉ cần sửa mục này và dòng giấy
+phép trong README.md, ATTRIBUTION.md, trang "Giới thiệu & nguồn".
+
+=====================================================================
+3) FONT — KHÔNG thuộc hai phần trên
+=====================================================================
+
+JetBrains Mono và Be Vietnam Pro giữ nguyên SIL Open Font License 1.1 của
+chúng. Văn bản giấy phép kèm theo từng họ font trong assets/fonts/, còn
+nguồn gốc và cách phân phối nêu ở THIRD_PARTY_NOTICES.md.

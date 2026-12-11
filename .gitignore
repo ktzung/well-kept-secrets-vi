@@ -1,0 +1,5 @@
+# Ảnh chụp / số liệu đo thuộc quá trình xây dựng, không phải sản phẩm công khai
+docs/_ref-*PRIVATE*
+*.log
+.DS_Store
+node_modules/

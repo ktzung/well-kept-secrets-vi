@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bí Mật Giữ Gìn — học mật mã bằng hình động</title>
+<meta name="description" content="Khóa học trực quan tiếng Việt về mật mã và an toàn hệ thống: từng bài là một sơ đồ động bạn tự bước qua và tự đổi tham số.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Bí Mật Giữ Gìn — học mật mã bằng hình động">
+<meta property="og:description" content="Sơ đồ động, số liệu thật, tiếng Việt. Chạy tĩnh trên GitHub Pages, không cần backend.">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2322252b'/%3E%3Cpath d='M16 7c-3.6 0-6.5 2.8-6.5 6.3 0 2.2 1 4 2.6 5.1V24h7.8v-5.6c1.6-1.1 2.6-2.9 2.6-5.1C22.5 9.8 19.6 7 16 7z' fill='none' stroke='%23d8b451' stroke-width='2'/%3E%3C/svg%3E">
+<script>
+  // Nền phải quyết định trước khi vẽ để trang không loá trắng.
+  try { if (JSON.parse(localStorage.getItem("bmg:theme")) === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Bỏ qua tới nội dung chính</a>
+<header class="topbar">
+  <a class="brand" href="#/">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-text">Bí Mật Giữ Gìn<em>học mật mã bằng hình động</em></span>
+  </a>
+  <nav class="topnav" aria-label="Điều hướng chính">
+    <a href="#/" data-nav="home">Khóa học</a>
+    <a href="#/gioi-thieu" data-nav="about">Giới thiệu &amp; nguồn</a>
+  </nav>
+  <div class="toptools">
+    <button id="theme-btn" class="icon-btn" type="button" aria-pressed="false">Đêm</button>
+  </div>
+</header>
+<main id="content" class="content"></main>
+<footer class="foot">
+  <p>Sản phẩm độc lập, lấy cảm hứng từ cách dẫn dắt của
+    <a href="https://well-kept-secrets.vercel.app/" rel="noopener">Well-Kept Secrets</a> (Dilum Sanjaya).
+    Nội dung và hình vẽ ở đây do dự án tự viết — <a href="#/gioi-thieu">chi tiết giấy phép</a>.</p>
+</footer>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
