@@ -86,6 +86,24 @@ async function lesson(id, stepArg) {
   const my = seq;
   const found = findLesson(id);
   if (!found || !found.lesson.built || !LESSONS[id]) return notFound(id);
+
+  // Dựng khung ngay từ dữ liệu đồng bộ rồi mới chờ import: nếu để trang trống cho tới
+  // khi mô-đun về, footer nhảy một cú dài (CLS 0,15 trên di động).
+  content.innerHTML = `
+  <article class="lesson is-loading">
+    <header class="lesson-head">
+      <a class="back" href="#/">← Khóa học</a>
+      <div class="lesson-id">
+        <p class="kicker">Chương ${found.chapter.n}. ${esc(found.chapter.title)}</p>
+        <h1>${esc(found.lesson.title)}</h1>
+      </div>
+    </header>
+    <div class="lesson-body">
+      <figure class="stage-wrap"><svg id="stage" xmlns="http://www.w3.org/2000/svg" role="img" aria-busy="true"></svg></figure>
+      <aside class="story"><p class="step-kicker">Đang mở bài…</p><h2 class="step-title">&nbsp;</h2><p class="step-body">&nbsp;</p></aside>
+    </div>
+  </article>`;
+
   const L = await LESSONS[id]();
   if (my !== seq) return;
   markOpened(id);

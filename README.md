@@ -139,6 +139,8 @@ và 2 của `scripts/qa.mjs` chặn ký tự CJK lẫn vào và chữ Anh sót t
   con trỏ đang ở trong `input` để không cướp phím của slider.
 - `prefers-reduced-motion`: toàn bộ tween nhảy thẳng trạng thái cuối, không fade.
 - Cỡ chữ thân bài không khoá tuyệt đối; tiêu đề co giãn qua `clamp()`.
+- Vùng bấm chấm điều hướng 24×24 theo WCAG 2.2.2; chấm nhìn vẫn 10 px, phần mở rộng
+  là hộp vô hình. Lighthouse accessibility 100 cả desktop lẫn mobile (mục 11).
 
 ## 10. Kiểm thử
 
@@ -164,11 +166,28 @@ gói mồ côi đè chữ.
 
 ## 11. Hiệu năng
 
+Lighthouse 12 chạy trên Chrome thật, đo `#/trao-doi-khoa/1`, cache tắt (2026-12-11):
+
+| Cấu hình | Performance | Accessibility | Best Practices | SEO | FCP | LCP | CLS |
+|---|---|---|---|---|---|---|---|
+| Desktop | 100 | 100 | 100 | 100 | 0,2 s | 0,5 s | 0,05 |
+| Mobile (mô phỏng, CPU 4×) | 97–99 | 100 | 100 | 100 | 0,9 s | 0,9–2,0 s | 0–0,11 |
+
+Ba lần chạy mobile cho CLS 0,108 / 0 / 0,108: dao động là thật, không phải số lẻ —
+nó phụ thuộc việc JS kịp vẽ trước nhịp đầu tiên hay không. Đã sửa hai nguồn nhảy
+bố cục lớn (`#stage` giữ chỗ theo `aspect-ratio`, khung chờ giữ chiều cao cột lời
+giảng và `main` giữ một màn hình chỗ); phần còn lại thuộc bản chất trang dựng bằng JS.
+
 Tải trang thực đo: xem kết quả mục 8 của `node scripts/qa.mjs` (in KB từng tệp).
 Không có ảnh raster, không video, không font icon; font chỉ nạp subset latin +
 vietnamese (~90 KB). HTML/CSS/JS ≈ 60 KB chưa nén. Một request CSS, một request
 module gốc, các module khác nạp theo cây import; riêng bài học nạp bằng
 `import()` động khi mở bài.
+
+Lighthouse còn gợi ý nén CSS/JS (≈2 + 5 KiB) và đặt cache header (≈129 KiB): dự án
+cố ý không có bước build nên không nén; còn cache header do GitHub Pages cấp, không
+nằm trong tệp repo — server local dùng để đo không gửi header nào nên con số đó là
+của chỗ đo, không phải của bản publish.
 
 ## 12. Triển khai GitHub Pages
 

@@ -118,7 +118,9 @@ a { color: var(--focus); text-underline-offset: 3px; }
 .icon-btn:hover { border-color: var(--ink-2); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 
-.content { max-width: 1320px; margin: 0 auto; padding: clamp(20px, 4vw, 44px) clamp(16px, 3vw, 40px) 64px; }
+/* Trang dựng bằng JS: main rỗng ở lần vẽ đầu thì footer nhảy một cú dài khi bài hiện ra.
+   Giữ sẵn một màn hình chỗ (trừ ~210 px của thanh trên và footer). */
+.content { max-width: 1320px; min-height: calc(100vh - 210px); margin: 0 auto; padding: clamp(20px, 4vw, 44px) clamp(16px, 3vw, 40px) 64px; }
 .kicker { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.13em; font-size: 11px; color: var(--ink-2); margin: 0 0 10px; }
 
 /* ---------- trang mở đầu ---------- */
@@ -150,10 +152,15 @@ a { color: var(--focus); text-underline-offset: 3px; }
 
 .lesson-body { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(340px, 0.6fr); gap: 24px; align-items: start; }
 .stage-wrap { margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 14px; padding: 10px; box-shadow: var(--shadow); }
-#stage { width: 100%; height: auto; display: block; }
+/* Giữ chỗ theo đúng tỉ lệ khung vẽ: SVG rỗng cao 0 rồi nhảy lên 605 px là nguồn
+   CLS lớn nhất trên di động khi bài học nạp xong muộn hơn phần còn lại. */
+#stage { width: 100%; height: auto; aspect-ratio: 960 / 700; display: block; }
 .stage-wrap figcaption { font-family: var(--mono); font-size: 11px; color: var(--ink-2); padding: 7px 6px 2px; }
 
 .story { display: grid; gap: 14px; align-content: start; }
+/* Khung chờ dựng bài: giữ sẵn chỗ cho cột lời giảng. 1080 px là chiều cao thật đo ở
+   390×844 và 1440×900 (1080 / 1088), không phải số ước lệ — thiếu nó footer nhảy ~840 px. */
+.lesson.is-loading .story { min-height: 1080px; }
 .step-kicker { margin: 0; }
 .step-title { margin: 0; font-size: 20px; line-height: 1.28; }
 .step-body { margin: 0; min-height: 7.5em; max-width: 66ch; }
@@ -166,9 +173,15 @@ a { color: var(--focus); text-underline-offset: 3px; }
 .nav-btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .nav-btn.ghost { color: var(--ink-2); }
 .nav-btn:disabled { opacity: 0.38; cursor: not-allowed; }
-.dots { display: flex; gap: 6px; margin-left: auto; }
-.dot-btn { width: 10px; height: 10px; padding: 0; border-radius: 999px; border: 1px solid var(--ink-2); background: transparent; cursor: pointer; }
-.dot-btn.on { background: var(--gold); border-color: var(--gold); }
+.dots { display: flex; gap: 0; margin-left: auto; }
+/* WCAG 2.2.2 đòi vùng bấm ≥ 24×24: giữ nguyên chấm 10 px, chỉ mở hộp nhận chạm. */
+.dot-btn { position: relative; width: 24px; height: 24px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.dot-btn::before {
+  content: ""; position: absolute; inset: 7px; border-radius: 999px;
+  border: 1px solid var(--ink-2); background: transparent;
+}
+.dot-btn:hover::before { border-color: var(--ink); }
+.dot-btn.on::before { background: var(--gold); border-color: var(--gold); }
 
 .panel { border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); padding: 13px 15px; }
 .panel h3 { margin: 0 0 11px; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-2); }
