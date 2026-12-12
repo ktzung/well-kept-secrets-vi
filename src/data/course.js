@@ -29,19 +29,19 @@ export const chapters = [
     title: "Khóa công khai",
     lessons: [
       { id: "trao-doi-khoa", title: "Trao đổi khóa", built: true, file: "trao-doi-khoa" },
-      { id: "rsa", title: "RSA từng bước", built: false },
-      { id: "phan-tich-so-lon", title: "Vì sao phân tích số lớn lại khó", built: false },
-      { id: "chu-ky-so", title: "Chữ ký số", built: false },
+      { id: "rsa", title: "RSA từng bước", built: true, file: "rsa" },
+      { id: "phan-tich-so-lon", title: "Vì sao phân tích số lớn lại khó", built: true, file: "phan-tich-so-lon" },
+      { id: "chu-ky-so", title: "Chữ ký số", built: true, file: "chu-ky-so" },
     ],
   },
   {
     n: "04",
     title: "Web an toàn",
     lessons: [
-      { id: "http-tran", title: "HTTP đi trần", built: false },
-      { id: "chung-thu", title: "Chứng thư và cơ quan cấp", built: false },
-      { id: "tls-bat-tay", title: "Bắt tay TLS 1.3", built: false },
-      { id: "dns", title: "Sổ danh bạ của internet bị sửa", built: false },
+      { id: "http-tran", title: "HTTP đi trần", built: true, file: "http-tran" },
+      { id: "chung-thu", title: "Chứng thư và cơ quan cấp", built: true, file: "chung-thu" },
+      { id: "tls-bat-tay", title: "Bắt tay TLS 1.3", built: true, file: "tls-bat-tay" },
+      { id: "dns", title: "Sổ danh bạ của internet bị sửa", built: true, file: "dns" },
     ],
   },
   {
