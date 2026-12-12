@@ -56,7 +56,7 @@ src/lib/stage.js        sân khấu SVG: el/text/tween/fade, một rAF, tôn tr�
 src/lib/modmath.js      modPow, discreteLog, order, powerCycle, bits, bruteSeconds, humanSeconds
 src/data/course.js      6 chương × lộ trình bài học (built: true mới có liên kết)
 src/i18n/vi.js          nhãn giao diện tiếng Việt
-src/lessons/trao-doi-khoa.js   bài đã dựng: 7 bước, 6 điều khiển, bảng số liệu
+src/lessons/*.js         10 bài đã dựng, mỗi bài 7 bước: meta, initialState, controls, steps, create
 scripts/qa.mjs          cổng kiểm 8 mục
 docs/                   9 tài liệu phân tích + thiết kế
 .github/workflows/qa.yml      chạy cổng kiểm khi push
@@ -92,6 +92,12 @@ trên, chữ dưới), <720px một cột gọn.
 - Vòng lặp tự dừng khi `jobs` rỗng, và dừng hẳn khi tab ẩn
   (`visibilitychange`) — không đốt pin nền.
 - `cancelAll()` và `destroy()` của bài học dọn việc dở khi rời trang.
+- `done` phải nằm trong job: `tick()` gọi `job.done()` khi kết thúc, nhưng bản đầu tiên
+  không nhét `done` vào job nên **mọi lời hẹn khép hình im lặng không chạy ở chế độ có
+  hoạt hình** (gói bay không mờ, không gỡ, nằm chết tới lần vẽ sau). Chỉ lộ ra khi đếm
+  số node theo mốc thời gian, ảnh tĩnh không thấy.
+- Node do hoạt hình đặt vị trí phải có `transform` ngay khi nối vào cây SVG: tween chỉ
+  kịp dời ở frame kế tiếp, thiếu nó có đúng một frame vẽ ở góc gốc.
 - Nhịp diễn hoạ: nhảy mũ 70–620 ms/bước tuỳ số bước, gói bay 900 ms, mờ dần 420 ms.
   Đủ chậm để mắt theo từng chấm trên ảnh dải 100 ms nhưng không trễ nhịp đọc.
 
@@ -99,24 +105,27 @@ Không dùng keyframe CSS cho diễn hoạ logic; CSS chỉ có transition nhỏ
 
 ## 7. Nội dung đã dựng
 
-**Trao đổi khóa** (Diffie–Hellman), 7 bước:
+**10 trên 25 bài** của lộ trình, đều đã đăng ký trong `src/data/course.js` và đo
+bằng trình duyệt thật. Mỗi bài 7 bước, sơ đồ SVG tự vẽ từ mô hình, không trang giả.
 
-1. Hai người chưa từng gặp nhau — đặt vấn đề.
-2. p và g công khai, không ai phải giấu — vòng số học mod p xuất hiện.
-3. Mỗi người giữ một số mũ — chiều thuận/nghịch của bài toán.
-4. Bí mật nhân với công khai — Alice và Bob nhảy mũ trên vòng, ghim A và B.
-5. A và B đi qua đường hở — gói bay hai chiều, Eve chụp được A, B nhưng không có a, b.
-6. Hai phép tính khác nhau, một kết quả — `g^(ab) mod p` khớp nhau.
-7. Eve chịu khó đếm — nút "Đếm thử như Eve" chạy `discreteLog` thật; bật "Eve chặn
-   giữa" để xem hai kênh giả mạo cho hai khóa khác nhau.
+| Bài | Mô hình sinh số liệu |
+|---|---|
+| Trao đổi khóa | `p ∈ {11,17,23,29,37,47}`, `g`, `a`, `b` đổi được; chu kỳ `g` từ `order()`, Eve đếm bằng `discreteLog` (trần 200.000 phép thử, chạm trần thì báo thẳng); bảng số luôn chạy `modPow` hai phía và in `khớp`/`LỖI MÔ HÌNH` |
+| Mật mã nằm đâu trong một ngày của bạn | 8 mốc trong ngày × 12 phiên → 96 phiên; bật/tắt ba nhóm giao thức làm số mốc được che, số lần bắt tay và số mục tiêu đạt thay đổi theo quy tắc |
+| Đường truyền không hề tin cậy | n chặng → n+1 bên nhìn thấy gói; byte gửi/nận in hex thật; ba ô hỏng (bị đọc, bị sửa, bị chặn) đều do mô hình quyết định |
+| Bốn điều ta thực sự muốn | bảng 4 mục tiêu × số cơ chế đang bật; ô "chắc" suy ra từ cơ chế đã chọn, thiếu mục tiêu nào liệt kê đúng mục tiêu đó |
+| Những bài toán người ta đánh cược vào | phân tích số, log rời rạc, cái túi Merkle–Hellman: số phép và thời gian phá từ `bruteSeconds`, cỡ 1,7 × 10⁷ tập con của mặt hàng bài toán đã sụp năm 1982 |
+| Dịch chữ: Caesar và điểm yếu tần suất | tần suất chữ Việt đo từ đoạn văn bản thật, `brute` thử cả 25 phép dịch; công tắc "ẩn tần suất" cất con số nhưng giữ hình dáng dải cột |
+| Độ dài khóa đổi lấy cái gì | thước log cho `2^n` và `26^k`; bit mỗi chữ cái = `log2(26)`; mốc giây/giờ/năm/tuổi vũ trụ tính từ tốc độ máy đang chọn |
+| Mã khối và cái bóng của bản rõ | ECB xếp khối: hai khối giống nhau cho hai khối mã giống nhau — cái bóng hiện ra trên hình |
+| Hàm băm: từ đoạn văn tới dấu vân tay | byte rơi qua phễu khép về ô đích; đổi một bit ở đầu vào làm cả dấu vân tay đổi |
+| Ngẫu nhiên thật và ngẫu nhiên giả | PRNG theo seed: cùng seed ra cùng dãy; vòng tròn lấy mẫu cho thấy độ đều của dãy |
 
-Số liệu thật: `p ∈ {11,17,23,29,37,47}` đổi bằng slider, `g`, `a`, `b` đổi được,
-chu kỳ của `g` tính bằng `order()`, số lần nhảy của Eve lấy từ `discreteLog` có
-trần 200.000 phép thử và báo thẳng khi chạm trần. Bảng "Số liệu đang chạy" luôn
-chạy `modPow` hai phía và in `khớp`/`LỖI MÔ HÌNH` — không có số gõ tay.
+Lời giảng của mỗi bài 409–737 từ, ngắn nhất 36 từ/bước — đo từ `.step-body` đã render
+(`node ../_tools/wks-vi/prose-dump.mjs`), không phải số ước lệ.
 
-24 bài còn lại trong lộ trình hiển thị dưới dạng dòng chữ trần kèm nhãn
-"trong lộ trình", **không** là nút bấm giả.
+15 bài còn lại hiển thị dưới dạng dòng chữ trần kèm nhãn "trong lộ trình",
+**không** là nút bấm giả.
 
 ## 8. Quốc tế hoá
 
@@ -145,11 +154,19 @@ và 2 của `scripts/qa.mjs` chặn ký tự CJK lẫn vào và chữ Anh sót t
 ## 10. Kiểm thử
 
 ```bash
-node scripts/qa.mjs              # 8 cổng tĩnh
-node ../_tools/wks-vi/qa-site.mjs    # đo trang thật bằng Playwright (bên ngoài repo)
-node ../_tools/wks-vi/qa-type.mjs    # chữ tràn khung / đè nhau trên hình SVG
-node ../_tools/wks-vi/live-check.mjs # xác minh bản đã publish trên GitHub Pages
+node scripts/qa.mjs                  # 8 cổng tĩnh
+node ../_tools/wks-vi/qa-all.mjs --phone   # đo chữ + điều khiển cho MỌI bài đã dựng
+node ../_tools/wks-vi/qa-site.mjs    # đo sâu một trang: 6 cỡ màn hình, dải chuyển động, regression
+node ../_tools/wks-vi/qa-type.mjs    # chữ tràn khung / đè nhau trên hình SVG (một bài)
+node ../_tools/wks-vi/flash-check.mjs      # node hoạt hình có vẽ lệch một frame không
+node ../_tools/wks-vi/prose-dump.mjs       # khối lượng lời giảng thật trên trang đã render
+node ../_tools/wks-vi/live-check.mjs  # xác minh bản đã publish trên GitHub Pages
 ```
+
+`qa-all.mjs` đọc danh sách bài từ `course.js` nên không phải sửa cổng khi thêm bài;
+nhận `--only=id1,id2`, `--phone`, và `--port=`/`--sub=` để nhiều lượt chạy song song
+không giẫm nhau (hai `http.server` cùng cổng thì kẻ đến sau chết âm thầm, còn
+`qa-all.json` bị ghi đè giữa lượt đo).
 
 Cổng tĩnh: CJK, chữ Anh sót, liên kết nội bộ khớp `course.js`, không CDN, đủ tệp
 bắt buộc, tương phản, không chữ giả/`{{`, tổng tải < 400 KB.
@@ -163,11 +180,27 @@ vùng dây thật — chuyển động khẳng định bằng Δ pixel đo trên
 Cổng chữ SVG lấy 8 mẫu dọc lượt hoạt hình cho từng bước, so hộp chữ với khung
 `#stage` và với nhau: bắt được hai lỗi mà ảnh tĩnh không thấy — gói B→A dùng inset
 một chiều nên bay ra ngoài mép, và hẹn giờ của lần vẽ trước không bị hủy nên sinh
-gói mồ côi đè chữ.
+gói mồ côi đè chữ. Hộp chữ phải cắt theo mọi `clip-path` của phần tử cha: dải chữ
+trượt nằm trong `<g clip-path>` bị đo theo hình học thô báo 162 chỗ "tràn" giả trên
+bài Caesar. Chuẩn nằm ở ảnh dựng thật, không ở lời tự báo của người viết code.
+
+`flash-check.mjs` soi lỗ hổng mà lấy mẫu theo mốc không thấy: node nối vào `#stage`
+lúc chưa kịp đặt `transform` sẽ có đúng một frame vẽ ở góc gốc. Ba điều kiện để phép
+đo này không thành số 0 giả — quy toạ độ về CTM của `#stage` (CTM của chính node đã
+nhân transform của nó nên triệt tiêu chuyển động), mỗi bước phải chờ ~2,6 s cho các
+lời hẹn dựng hình bật thật, và bỏ qua node đang `opacity: 0` vì đó là fade hợp lệ.
+Đã kiểm cổng bằng cách cố tình gỡ `transform` khởi tạo: nó gọi đúng 6 vi phạm, gắn lại
+thì về 0.
 
 Regression hình ảnh: ba ảnh chuẩn (trang mở đầu, bước 4, bước 7 có Eve) chụp ở
 `reduced-motion` cho kết quả tất định, lưu trong `_tools/wks-vi/baseline/`, mỗi lần
-chạy sau so từng pixel với dung sai 8/kênh. Lần gần nhất: 0,0% khác trên cả ba ảnh.
+chạy sau so từng pixel với dung sai 8/kênh. Ảnh nền quay lại ngày 2026-12-12 sau khi
+10 bài được dựng (trang mở đầu thấp hơn 38 px vì nhãn "Mở bài" ngắn hơn nhãn
+"trong lộ trình", hai tiêu đề thôi xuống dòng — không phải hỏng); lượt chạy gần nhất:
+`fails: []`, 0,0% khác trên cả ba ảnh.
+
+Lượt đo toàn cụm gần nhất (2026-12-12): **10/10 bài — 0 tràn, 0 chữ đè, 0 điều khiển
+chết, 0 lỗi console, 0 request ngoài host**, cổng tĩnh 8/8, tải một trang 182,2 KB.
 
 ## 11. Hiệu năng
 
@@ -231,7 +264,9 @@ import động.
 
 ## 14. Việc dở, nói thẳng
 
-- 24 bài trong lộ trình **chưa dựng** — cần chốt khung nội dung từng bài trước khi batch.
+- 15 bài trong lộ trình **chưa dựng** (RSA, phân tích số lớn, chữ ký số; HTTP, chứng
+  thư, TLS 1.3, DNS; SQL injection, XSS, lỗi bộ nhớ, chuỗi cung ứng; qubit, Shor,
+  Grover, ML-KEM).
 - Điều kiện **NC** trong giấy phép nội dung (CC BY-NC-SA 4.0) còn chờ giảng viên
   phụ trách chốt; đổi sang CC BY 4.0 chỉ cần sửa 4 chỗ đã ghi trong `LICENSE`.
 - Chưa bật HTTP caching/compression tự chứa nào ngoài mặc định Pages.
@@ -240,9 +275,11 @@ import động.
 ## 15. Đóng góp
 
 Sửa nội dung: đổi tệp bài học trong `src/lessons/`, giữ bất biến "số trong lời
-giảng phải sinh từ mô hình". Thêm bài: khai trong `src/data/course.js` với
-`built: true`, đăng ký loader trong `LESSONS` của `src/main.js`, rồi chạy
-`node scripts/qa.mjs` trước khi commit.
+giảng phải sinh từ mô hình". Thêm bài: thêm một dòng trong `src/data/course.js` với
+`built: true, file: "<tên-module>"` rồi đặt tệp module tương ứng vào `src/lessons/` —
+bảng nạp dựng tự động từ `lessonFiles` nên **không phải sửa router**. Cổng tĩnh sẽ
+báo nếu bài đánh dấu built mà thiếu tệp, hoặc có tệp mồ côi không bài nào nạp. Sau đó
+chạy `node scripts/qa.mjs` và `node ../_tools/wks-vi/qa-all.mjs --only=<id> --phone`.
 
 ## 16. Nhật ký
 
@@ -258,3 +295,9 @@ giảng phải sinh từ mô hình". Thêm bài: khai trong `src/data/course.js`
   `build_type: legacy` từ nhánh `main`, `.nojekyll` có hiệu lực (md5 `README.md` bản
   publish khớp bản local). Nghiệm thu bản live: 36/36 tệp khớp md5, cổng Actions
   xanh, trình duyệt thật 0 lỗi console và 0 request ngoài host trên hai cỡ màn hình.
+- 2026-12-12 — nạp nội dung cho chương 01–02: thêm 9 bài (tổng 10/25), `lessonFiles`
+  và bảng nạp suy ra tự động từ `course.js` nên thêm bài không sửa router. Sửa lỗi
+  thư viện `tween()` bỏ rơi `done`; cổng đo chữ học thêm `clip-path` (trước đó báo
+  162 tràn giả) và nhận `--port`/`--sub` cho lượt chạy song song. Nghiệm thu: cổng
+  tĩnh 8/8, `qa-all --phone` 10/10 bài sạch, `flash-check` 10/10, tải một trang
+  182,2 KB.
