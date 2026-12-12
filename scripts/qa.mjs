@@ -61,7 +61,7 @@ for (const rel of ["index.html", "src/i18n/vi.js"]) {
 check("Không sót chữ Anh trong lời Việt", `${enHits.length} vị trí`, enHits);
 
 // 3) Đường nội bộ trỏ tới nơi có thật. Bỏ mẫu chuỗi có `${` — đó là khuôn, không phải link.
-const { chapters } = await import(pathToFileURL(join(ROOT, "src/data/course.js")).href);
+const { chapters, lessonFiles } = await import(pathToFileURL(join(ROOT, "src/data/course.js")).href);
 const lessonIds = new Set(chapters.flatMap((c) => c.lessons.map((l) => l.id)));
 const routeNames = new Set(["gioi-thieu"]);
 const linkHits = [];
@@ -72,13 +72,22 @@ for (const f of files) {
     if (!lessonIds.has(target) && !routeNames.has(target)) linkHits.push(`${f.rel} → #/${target} (không có bài/trang này)`);
   }
 }
-// Mỗi bài built phải có loader thật trong main.js, ngược lại loader không được mồ côi.
-const mainText = byRel.get("src/main.js").text;
-const loaderBlock = new RegExp("LESSONS = \\{([\\s\\S]*?)\\};").exec(mainText);
-const loaderIds = loaderBlock ? [...loaderBlock[1].matchAll(/"([^"]+)":/g)].map((m) => m[1]) : [];
+// Mỗi bài built phải có khai báo nạp và tệp module thật trên đĩa; ngược lại không được
+// có bài chưa built mà đã trỏ tệp, hoặc tệp mồ côi không ai nạp.
 const builtIds = chapters.flatMap((c) => c.lessons.filter((l) => l.built).map((l) => l.id));
-for (const id of builtIds) if (!loaderIds.includes(id)) linkHits.push(`bài built "${id}" thiếu loader trong src/main.js`);
-for (const id of loaderIds) if (!builtIds.includes(id)) linkHits.push(`loader "${id}" trỏ tới bài chưa đánh dấu built`);
+for (const id of builtIds) {
+  const file = lessonFiles[id];
+  if (!file) linkHits.push(`bài built "${id}" thiếu khai báo trong lessonFiles của course.js`);
+  else if (!existsSync(join(ROOT, "src/lessons", `${file}.js`))) linkHits.push(`bài built "${id}" trỏ tới src/lessons/${file}.js chưa tồn tại`);
+}
+for (const id of Object.keys(lessonFiles)) {
+  if (!builtIds.includes(id)) linkHits.push(`lessonFiles "${id}" trỏ tới bài chưa đánh dấu built`);
+}
+for (const f of files) {
+  if (!f.rel.startsWith("src/lessons/")) continue;
+  const id = f.rel.slice("src/lessons/".length, -3);
+  if (!Object.keys(lessonFiles).includes(id)) linkHits.push(`${f.rel} là module mồ côi, không bài nào trong course.js nạp`);
+}
 check("Liên kết nội bộ khớp dữ liệu", `${linkHits.length} chỗ gãy`, linkHits);
 
 // 4) Không phụ thuộc CDN. Chỉ tính tài nguyên nạp (script/link/img/url()); thẻ <a>
@@ -169,14 +178,23 @@ for (const f of files) {
 }
 check("Không có chữ giả / Liquid {{ }}", `${todoHits.length} chỗ`, todoHits);
 
-// 8) Kích thước tải trang.
-const payload = ["index.html", "assets/styles.css", "src/main.js", "src/lib/stage.js", "src/lib/modmath.js", "src/data/course.js", "src/i18n/vi.js", "src/lessons/trao-doi-khoa.js"];
-const sizes = payload.map((p) => [p, statSync(join(ROOT, p)).size]);
+// 8) Kích thước tải trang. Bài học nạp bằng import() động nên một lần mở trang chỉ nạp
+//    khung + MỘT bài; lấy bài nặng nhất làm trường hợp xấu thay vì cộng cả kho bài.
+const core = ["index.html", "assets/styles.css", "src/main.js", "src/lib/stage.js", "src/lib/modmath.js", "src/data/course.js", "src/i18n/vi.js"];
+const lessonSizes = builtIds
+  .map((id) => `src/lessons/${lessonFiles[id]}.js`)
+  .filter((p) => existsSync(join(ROOT, p)))
+  .map((p) => [p, statSync(join(ROOT, p)).size])
+  .sort((a, b) => b[1] - a[1]);
+const worst = lessonSizes[0] || ["(chưa có bài nào)", 0];
+const sizes = [...core.map((p) => [p, statSync(join(ROOT, p)).size]), worst];
 const fontFiles = readdirSync(join(ROOT, "assets/fonts")).filter((f) => f.endsWith(".woff2"));
 const fonts = fontFiles.map((f) => statSync(join(ROOT, "assets/fonts", f)).size);
-const total = sizes.reduce((n, [, s]) => n + s, 0) + fonts.reduce((n, s) => n + s, 0);
+const prose = sizes.reduce((n, [, s]) => n + s, 0);
+const total = prose + fonts.reduce((n, s) => n + s, 0);
 const budget = 400 * 1024;
-check("Tổng tải trang < 400 KB", `${(total / 1024).toFixed(1)} KB (chữ ${((total - fonts.reduce((a, b) => a + b, 0)) / 1024).toFixed(1)} + font ${(fonts.reduce((a, b) => a + b, 0) / 1024).toFixed(1)})`, total > budget ? [`${(total / 1024).toFixed(0)} KB vượt ngưỡng`] : []);
+const fontKB = (fonts.reduce((n, s) => n + s, 0) / 1024).toFixed(1);
+check("Tải một trang < 400 KB", `${(total / 1024).toFixed(1)} KB (chữ ${((total - fonts.reduce((n, s) => n + s, 0)) / 1024).toFixed(1)} + font ${fontKB}; ${lessonSizes.length} bài đã dựng, bài nặng nhất ${worst[0]} ${(worst[1] / 1024).toFixed(1)} KB)`, total > budget ? [`${(total / 1024).toFixed(0)} KB vượt ngưỡng`] : []);
 
 const failed = results.filter((r) => !r.ok);
 for (const r of results) console.log(`${r.ok ? "PASS" : "FAIL"}  ${r.name}  —  ${r.detail}`);

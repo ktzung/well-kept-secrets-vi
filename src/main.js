@@ -1,8 +1,12 @@
-import { chapters, findLesson } from "./data/course.js";
+import { chapters, findLesson, lessonFiles } from "./data/course.js";
 import { vi } from "./i18n/vi.js";
 
 const content = document.getElementById("content");
-const LESSONS = { "trao-doi-khoa": () => import("./lessons/trao-doi-khoa.js") };
+// Đăng ký bài chỉ bằng một dòng trong course.js: dựng bảng nạp từ lessonFiles thay vì
+// liệt kê thủ công, để thêm bài không phải sửa mạch định tuyến.
+const LESSONS = Object.fromEntries(
+  Object.entries(lessonFiles).map(([id, file]) => [id, () => import(`./lessons/${file}.js`)])
+);
 
 const opened = new Set(JSON.parse(localStorage.getItem("bmg:opened") || "[]"));
 function markOpened(id) {

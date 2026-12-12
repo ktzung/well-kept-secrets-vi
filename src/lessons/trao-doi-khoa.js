@@ -183,7 +183,9 @@ export function create(host) {
   function drawWire() {
     layer.wire.append(
       el("path", { d: `M${ALICE.x + 46} ${WIRE_Y} H${BOB.x - 46}`, class: "wire" }),
-      text("đường dây công cộng", { x: (ALICE.x + BOB.x) / 2, y: WIRE_Y - 14, "text-anchor": "middle", class: "cap" }),
+      // Nhãn đặt dưới hai làn bay (làn dưới chạm y=WIRE_Y+28): để trên dây thì gói A→B
+      // quét đúng chữ giữa lúc bay.
+      text("đường dây công cộng", { x: (ALICE.x + BOB.x) / 2, y: WIRE_Y + 52, "text-anchor": "middle", class: "cap" }),
     );
     layer.break = el("g", { class: "wire-break" });
     layer.break.append(
@@ -309,15 +311,17 @@ export function create(host) {
   }
 
   function packet(from, to, label, tone, lane) {
-    const g = el("g", { class: `packet ${tone}` });
     const w = 22 + label.length * 9;
-    g.append(el("rect", { x: -w / 2, y: -13, width: w, height: 26, rx: 13 }), text(label, { y: 5, "text-anchor": "middle", class: "packet-label" }));
-    layer.packets.appendChild(g);
     // Lùi vào trong theo chiều bay; inset một chiều sẽ đẩy gói ngược ra ngoài mép.
     const dir = to.x > from.x ? 1 : -1;
     const x0 = from.x + 46 * dir, x1 = to.x - 46 * dir;
     // Hai gói đi ngược chiều trên cùng đường dây: tách làn để lúc giao nhau không đè chữ.
     const y = WIRE_Y + lane;
+    // Transform ban đầu phải có ngay khi node vào cây: tween chỉ kịp dời node ở frame kế
+    // tiếp, nên thiếu nó thì một frame vẽ gói ở góc gốc trên trái.
+    const g = el("g", { class: `packet ${tone}`, transform: `translate(${x0} ${y})` });
+    g.append(el("rect", { x: -w / 2, y: -13, width: w, height: 26, rx: 13 }), text(label, { y: 5, "text-anchor": "middle", class: "packet-label" }));
+    layer.packets.appendChild(g);
     tween({ from: x0, to: x1, dur: reducedMotion() ? 0 : 900, ease: easeInOut, step: (v) => g.setAttribute("transform", `translate(${v} ${y})`), done: () => {
       fade(g, { from: 1, to: 0, dur: 260, delay: 320 });
       timers.push(setTimeout(() => g.remove(), 700));

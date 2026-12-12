@@ -57,7 +57,9 @@ document.addEventListener("visibilitychange", () => {
 export function tween({ from = 0, to = 1, dur = 600, ease, step, done }) {
   if (reducedMotion() || dur <= 0) { step(to); done && done(); return { cancel() {} }; }
   const lerp = (v) => from + (to - from) * v;
-  const job = { start: 0, dur, ease, dead: false, step: (v) => step(lerp(v)) };
+  // `done` phải nằm trong job: tick() gọi job.done() khi kết thúc, thiếu nó thì mọi lời hẹn
+  // kết thúc diễn hoạ (gói mờ dần rồi gỡ) im lặng không chạy ở chế độ có hoạt hình.
+  const job = { start: 0, dur, ease, dead: false, done, step: (v) => step(lerp(v)) };
   jobs.add(job);
   ensureLoop();
   return {
